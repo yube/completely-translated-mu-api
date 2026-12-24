@@ -1,3 +1,4 @@
+
 import requests
 from PIL import Image, ImageDraw, ImageFont
 from io import BytesIO
@@ -79,7 +80,7 @@ def get_info(series):
         if not completed:
             return None
 
-        if "volume" not in status.lower() or "chapter" not in status.lower():
+        if not("volume" in status.lower() or "chapter" in status.lower()):
             return None
 
         image_data = data.get("image", {}).get("url", {})
