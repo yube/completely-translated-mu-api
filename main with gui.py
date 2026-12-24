@@ -22,8 +22,6 @@ headers = {
 updates = queue.Queue()
 
 
-# ================= API =================
-
 def get_releases(page):
     response = session.get(
         f"{API_URL}/releases/days",
@@ -45,7 +43,7 @@ def get_series_ids(data):
         volume = str(record.get("volume") or "")
         chapter = str(record.get("chapter") or "")
 
-        if "(end)" in f"{volume} {chapter}".lower():
+        if "(end)" in f"{volume} {chapter}".lower() or "oneshot" in f"{volume} {chapter}".lower():
             series_id = series.get("series_id")
 
             if series_id:
@@ -78,7 +76,11 @@ def get_info(series):
         if series_type in {"Manhwa", "Manhua", "Doujinshi", "Novel"}:
             return None
 
-        if not completed or "Oneshot" in str(status):
+
+        if not completed:
+            return None
+
+        if "volume" not in status.lower():
             return None
 
         image_data = data.get("image", {}).get("url", {})
@@ -97,9 +99,6 @@ def get_info(series):
     except Exception as e:
         print(f"Error fetching series {series_id}: {e}")
         return None
-
-
-# ================= IMAGES =================
 
 def resize_image(img, max_height=218, max_width=160):
     width, height = img.size
@@ -181,8 +180,6 @@ def prep_images(info):
 
     return images, titles
 
-
-# ================= CHART =================
 
 def break_text(text, max_length=18):
     if len(text) <= max_length:
@@ -291,13 +288,9 @@ def create_chart(images, titles, first_date, last_date):
     return path
 
 
-# ================= GENERATOR =================
-
 def generate_chart(start_page, end_page):
     ended_series = {}
     date_elements = []
-
-    # Get ended series
 
     for page_num in range(start_page, end_page + 1):
         updates.put((
@@ -326,8 +319,6 @@ def generate_chart(start_page, end_page):
     if not ids:
         raise Exception("No ended series found in these pages.")
 
-    # Get series information
-
     results = []
 
     with ThreadPoolExecutor(max_workers=8) as executor:
@@ -347,11 +338,7 @@ def generate_chart(start_page, end_page):
     if not ended_series:
         raise Exception("No matching series found.")
 
-    # Download covers
-
     images, titles = prep_images(ended_series)
-
-    # Create chart
 
     first_date = date_elements[0] if date_elements else "Unknown"
     last_date = date_elements[-1] if date_elements else "Unknown"
@@ -365,8 +352,6 @@ def generate_chart(start_page, end_page):
 
     updates.put(("done", path))
 
-
-# ================= GUI =================
 
 def start_generation():
     try:
@@ -445,8 +430,6 @@ def check_updates():
     root.after(100, check_updates)
 
 
-# ================= WINDOW =================
-
 root = tk.Tk()
 
 root.title("MU Chart Generator")
@@ -461,9 +444,6 @@ tk.Label(
     font=("Arial", 11, "bold"),
     bg="#f0f0f0"
 ).pack(pady=(20, 12))
-
-
-# Page inputs
 
 input_frame = tk.Frame(root, bg="#f0f0f0")
 input_frame.pack()
@@ -496,9 +476,6 @@ end_entry = tk.Entry(
 end_entry.grid(row=0, column=3, padx=5)
 end_entry.insert(0, "15")
 
-
-# Progress bar
-
 progress = ttk.Progressbar(
     root,
     length=340,
@@ -507,8 +484,6 @@ progress = ttk.Progressbar(
 )
 progress.pack(pady=(25, 15))
 
-
-# Generate button
 
 generate_button = tk.Button(
     root,
@@ -519,8 +494,6 @@ generate_button = tk.Button(
 )
 generate_button.pack(pady=5)
 
-
-# Status
 
 status = tk.Label(
     root,
