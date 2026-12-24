@@ -76,7 +76,7 @@ def get_info(series):
         if not completed:
             return None
 
-        if not("volume" in status.lower() or "chapter" in status.lower()):
+        if not("volume" in status.lower() or "chapters" in status.lower()):
             return None
 
         if not image:
