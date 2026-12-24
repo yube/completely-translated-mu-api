@@ -6,7 +6,7 @@ from tqdm import tqdm
 import threading
 
 BEGIN_PAG = 1
-END_PAG = 15
+END_PAG = 5
 if END_PAG is None:
     END_PAG = BEGIN_PAG + 5
 
@@ -42,7 +42,7 @@ def get_series_ids(data):
         volume = str(record.get("volume") or "")
         chapter = str(record.get("chapter") or "")
 
-        if "(end)" in f"{volume} {chapter}".lower():
+        if "(end)" in f"{volume} {chapter}".lower() or "oneshot" in f"{volume} {chapter}".lower():
             series_id = series.get("series_id")
 
             if series_id:
@@ -73,7 +73,10 @@ def get_info(series):
         if series_type in {"Manhwa", "Manhua", "Doujinshi", "Novel"}:
             return None
 
-        if not completed or "Oneshot" in str(status):
+        if not completed:
+            return None
+
+        if not("volume" in status.lower() or "chapter" in status.lower()):
             return None
 
         if not image:
